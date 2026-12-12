@@ -1,6 +1,6 @@
 ---
 name: help
-description: sol のどのスキルやプレイブックを使えばよいか迷ったときの案内。目的を聞き、使うものと、打つべきプロンプトを返す。/sol:help で呼ぶ。
+description: sol のどのスキルやプレイブックを使えばよいか迷ったときの案内。目的を聞き、使うものと、入力するプロンプトを返す。/sol:help で呼ぶ。
 disable-model-invocation: true
 ---
 
@@ -19,7 +19,7 @@ disable-model-invocation: true
 | 設計の形を先に決めたい | `/sol:architect` |
 | 複数案を比べたい | `/sol:arena` |
 | 独立した対象を並列に点検したい | `/sol:swarm` |
-| 差分を壊す目でレビューしたい | `/sol:interrogate` |
+| 差分を批判的にレビューしたい | `/sol:interrogate` |
 | 動かして確かめる手段がほしい | `/sol:verify-setup` |
 | 文章を整えたい | `/sol:unslop` |
 | コメントを整理したい | `/sol:no-comments` |
