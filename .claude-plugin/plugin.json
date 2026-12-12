@@ -1,0 +1,8 @@
+{
+  "name": "sol",
+  "version": "0.1.0",
+  "description": "壁打ち → 計画 → 自動実装 → 検証 を、少ないコードと強い検証で回すための Claude Code 用スキル集。",
+  "author": { "name": "Taiyou Ishikawa" },
+  "license": "MIT",
+  "keywords": ["workflow", "planning", "subagents", "verification", "principles"]
+}

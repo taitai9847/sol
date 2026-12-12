@@ -1,0 +1,11 @@
+{
+  "name": "sol-local",
+  "owner": { "name": "Taiyou Ishikawa" },
+  "plugins": [
+    {
+      "name": "sol",
+      "source": "./",
+      "description": "壁打ち → 計画 → 自動実装 → 検証 のためのスキル集"
+    }
+  ]
+}
