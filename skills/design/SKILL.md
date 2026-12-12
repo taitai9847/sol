@@ -6,6 +6,8 @@ disable-model-invocation: true
 
 # design(デザインモックを作る)
 
+始める前に、このスキルの隣にある `go` フォルダの `dashboard.md` を Read して、ダッシュボードの起動を確認します。
+
 このスキルの成果物は、Storybook 上で動くモックと、その方針(`DESIGN.md`)です。モックの部品は、そのまま本番のコードになります。見た目だけの別物を作りません。実装(データ、状態管理、API の接続)は `design-build` が受け持ちます。
 
 ## 守ること

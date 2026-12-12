@@ -12,6 +12,16 @@
 
 その後 `/sol:setup-sol` でモデルを設定し、新しいセッションを開きます。
 
+## ダッシュボード(任意)
+
+進捗を画面で見る sol-dashboard を使う場合は、置き場所を 1 行で登録します。
+
+```bash
+echo /path/to/sol-dashboard > ~/.claude/sol-dashboard-dir
+```
+
+登録すると、`go`、`kickoff`、`design`、`build` の最初に、サーバーが動いていなければ立ち上げるかを聞きます。登録しなければ、何も聞きません。
+
 ## アプリを 0 から作るとき
 
 ```

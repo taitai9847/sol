@@ -6,6 +6,8 @@ disable-model-invocation: true
 
 # build(PLAN.md を実行する)
 
+始める前に、このスキルの隣にある `go` フォルダの `dashboard.md` を Read して、ダッシュボードの起動を確認します。
+
 引数にパスがあればそれを、なければリポジトリ直下の `PLAN.md` を読みます。なければ止まり、`/sol:kickoff` を勧めます。
 
 `PLAN.md` は「何を作るか」、`.sol/state.json` は「どこまで進んだか」です。進捗は `PLAN.md` に書きません。

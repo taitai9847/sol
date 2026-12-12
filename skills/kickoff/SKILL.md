@@ -6,6 +6,8 @@ disable-model-invocation: true
 
 # kickoff(壁打ち → PLAN.md)
 
+始める前に、このスキルの隣にある `go` フォルダの `dashboard.md` を Read して、ダッシュボードの起動を確認します。
+
 このスキルのフォルダの `plan-template.md` が、計画の書式です。**コードは書きません。** 成果物は、`PLAN.md` と、決定事項のログ(`DECISIONS.md`)です。
 
 ## 進め方
