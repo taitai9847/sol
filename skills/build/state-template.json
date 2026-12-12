@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "plan": "PLAN.md",
+  "baseBranch": null,
+  "updatedAt": null,
+  "tasks": {
+    "T1": {
+      "status": "todo",
+      "attempts": 0,
+      "commit": null,
+      "evidence": [],
+      "error": null,
+      "baseCommit": null,
+      "branch": null,
+      "worktree": null,
+      "startedAt": null,
+      "updatedAt": null
+    }
+  }
+}
