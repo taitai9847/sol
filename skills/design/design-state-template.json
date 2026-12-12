@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "updatedAt": null,
+  "approvals": {
+    "direction": { "approvedAt": null, "choice": null },
+    "mock": { "approvedAt": null, "choice": null }
+  },
+  "items": {
+    "Button": {
+      "type": "component",
+      "status": "todo",
+      "attempts": 0,
+      "commit": null,
+      "evidence": [],
+      "error": null,
+      "files": [],
+      "approvedAt": null,
+      "startedAt": null,
+      "updatedAt": null
+    }
+  }
+}

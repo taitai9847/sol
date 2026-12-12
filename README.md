@@ -18,6 +18,8 @@
 /sol:kickoff 家族で使う TODO アプリを作りたい。スマホで、オフラインでも動く。
    → 壁打ち、試作、技術構成の比較、PLAN.md と DECISIONS.md の作成。ここで止まる。
 (PLAN.md の完了条件と依存を人が確認する)
+/sol:design      ← 画面のあるアプリの場合
+   → Storybook にデザインシステムと画面モックを作る。方向性とモックは人が承認する。
 /sol:build
    → 依存順に 1 タスクずつ実装・検証・記録。進捗は .sol/state.json に残り、
      中断しても /sol:build で再開できる。同じタスクで 3 回失敗したら止まる。マージはしない。
@@ -37,6 +39,7 @@
 |---|---|---|
 | 入口 | `go` | プレイブックを選び、他のスキルと委譲を束ねる |
 | 計画 | `kickoff` / `build` | 壁打ちして PLAN.md を作る / PLAN.md を自動で実装する |
+| デザイン | `design` / `design-build` | Storybook のモックを作る / モックをもとに実装する |
 | 設計 | `architect` / `arena` | 形を先に決める / 複数案を競わせる |
 | 並列・レビュー | `swarm` / `interrogate` | 並列の分担 / 再現できた指摘だけを残す |
 | 理解 | `how` / `why` | 仕組み / 経緯(記録から) |
@@ -49,14 +52,6 @@
 
 ## 設計の方針
 
-- 手動で呼ぶもの(`go`、`kickoff`、`build`、`setup-sol`、`help`)には `disable-model-invocation: true` を指定する。軽い道具(`how`、`why`、`architect` など)は、モデルが必要に応じて呼べる。
+- 手動で呼ぶもの(`go`、`kickoff`、`build`、`design`、`setup-sol`、`help`)には `disable-model-invocation: true` を指定する。軽い道具(`how`、`why`、`architect` など)は、モデルが必要に応じて呼べる。
 - サブエージェントは毎回新しく起動し、依頼の 1 行目で共通ルール(`go/worker.md`)を読ませる。
 - 自動実装のマージは人が行う。作業を止めて人の判断を待つのは、デプロイ、データ削除、共有ブランチへの強制 push、実行の外への連絡。
-
-## 未実装・今後
-
-- 夜間の長時間実行(ループ / 定期実行との組み合わせ)
-- 形式検証、性能改善(hillclimb)、見た目の一致(visual parity)などのプレイブック
-- 評価(スキルの変更が振る舞いに効くかを、ブラインドテストで確かめる仕組み)
-
-MIT License

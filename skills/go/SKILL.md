@@ -35,6 +35,7 @@ disable-model-invocation: true
 必要な場面で、`Skill` ツールで次を呼ぶ(いずれも `sol:` 付き)。
 
 - 関数の境界をまたぐコードの前 → `architect`
+- UI を実装・変更する(`DESIGN.md` がある) → `design-build`
 - 独立した複数の対象を並列に → `swarm`
 - 同じ課題の複数案を比べる → `arena`
 - 差分を壊しにかかるレビュー → `interrogate`

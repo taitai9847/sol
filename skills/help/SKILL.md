@@ -13,6 +13,8 @@ disable-model-invocation: true
 |---|---|
 | 作りたいものを 0 から固めて計画にする | `/sol:kickoff` |
 | 計画を実行する | `/sol:build` |
+| デザインモックとデザインシステムを作る | `/sol:design` |
+| モックをもとに画面を実装する | `/sol:design-build` |
 | 機能追加、バグ修正、リファクタ、調査 | `/sol:go <依頼>` |
 | 仕組みが知りたい | `/sol:how` |
 | 経緯が知りたい | `/sol:why` |

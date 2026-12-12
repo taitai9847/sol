@@ -52,10 +52,10 @@ disable-model-invocation: true
 
 ## 各タスクの手順
 
-依存がすべて `done` の、`todo` のタスクを 1 つ選びます。
+依存がすべて `done` の、`todo` のタスクを 1 つ選びます。`DESIGN.md` があり、タスクの画面や部品が未承認なら、着手せず `blocked` にして `/sol:design` を勧めます。
 
 1. **着手を記録する。** `status` を `in_progress`、`attempts` を +1、`baseCommit` を現在の `HEAD`、`startedAt` を現在時刻(未設定のときだけ)にする。
-2. **依頼する。** 新しい `sol:sol-worker` を起動する。依頼の 1 行目は `何よりも先に <go>/worker.md を Read してください。`(`<go>` は `go` スキルのフォルダの絶対パス)。残りは、ゴール、`PLAN.md` のタスクの節のパス、触ってよい範囲、完了条件。「`.sol/` と `PLAN.md` は編集しない」と書く。
+2. **依頼する。** 新しい `sol:sol-worker` を起動する。依頼の 1 行目は `何よりも先に <go>/worker.md を Read してください。`(`<go>` は `go` スキルのフォルダの絶対パス)。残りは、ゴール、`PLAN.md` のタスクの節のパス、触ってよい範囲、完了条件。「`.sol/` と `PLAN.md` は編集しない」と書く。UI のあるタスクで `DESIGN.md` があれば、「`<design-build>/SKILL.md` を Read して従う」(`<design-build>` はこのスキルの隣にある `design-build` フォルダの絶対パス)も書く。
 3. **確かめる。** 報告を受けたら、**自分で**差分を見て、完了条件のコマンドを実行する。報告を鵜呑みにしない。
 4. **合格。** 小さくコミットする(Conventional Commits)。`status` を `done` にし、`commit` と `evidence` を埋め、`error` を `null` に戻す。
 5. **不合格。** `error` に失敗の内容を書く。`attempts` が 3 未満なら、`attempts` を +1 し、失敗の内容と前の報告をつけて、新しい `sol-worker` で再試行する。**3 回失敗したら** `status` を `blocked` にし、残った変更を `git stash push -u -m "sol <id>"` で退避して(`error` に書き足す)、止まる。依存するタスクは進めない。
