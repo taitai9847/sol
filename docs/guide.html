@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>はじめての sol ｜ Codex・Claude Code 実践ガイド</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#faf9f4;color:#192f32;font:16px/1.9 system-ui,sans-serif}
+main,header{width:min(92%,820px);margin:auto}header{padding:55px 0 30px}
+small,b,a{color:#00695d}small{font-weight:bold;letter-spacing:.13em}
+h1{font-size:clamp(36px,7vw,66px);line-height:1.2;margin:18px 0}h1 span{color:#007367}
+nav{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:24px}a{text-underline-offset:5px}
+section{border-top:1px solid #c9d3ce;padding:32px 0}h2{margin:0 0 12px;line-height:1.5}h2 b{font:18px monospace;margin-right:14px}
+h3{margin-bottom:4px}pre,aside{padding:16px 20px;border-radius:10px}
+pre{background:#173739;color:#e0fff1;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65}
+code{font: .94em ui-monospace,monospace;overflow-wrap:anywhere}aside{background:#ffedc5}
+dt{font-weight:bold;margin-top:14px}dd{margin:0}footer{padding:24px 0 65px}
+@media print{body{background:white;font-size:11pt}pre{color:black;border:1px solid}nav,footer{display:none}h2,h3,dt{break-after:avoid}pre,aside{break-inside:avoid}}
+button,input{font:inherit;border:1px solid #00695d;border-radius:8px;padding:6px 12px;background:white;color:#00594d}button{cursor:pointer}button[aria-pressed=true]{color:white;background:#00695d}pre{position:relative;padding-right:78px}pre button{position:absolute;right:8px;top:8px;font-size:12px}input{width:100%}#index pre{margin:4px 0}h2{scroll-margin-top:1rem}li{margin-bottom:9px}
+@media print{button,input{display:none}pre{padding-right:10px;break-inside:avoid}}
+</style>
+</head>
+<body>
+<header id="top">
+<small>CODEX　/　CLAUDE CODE　　SOL 0.2.0</small>
+<h1>はじめての <span>sol</span></h1>
+<p>「このコードはどう動く？」「バグを直したい」「アプリを一から作りたい」。sol は、このような依頼に応じて Codex や Claude Code が調査や実装、確認を進めるためのプラグインです。ここでは、買い物リストを例に使い方を練習します。</p>
+<div id="switch" hidden><button id="cx">Codex</button> <button id="cc">Claude Code</button> <strong id="mode" aria-live="polite"></strong></div>
+<noscript>入力例は Claude Code 用です。Codex では /sol: を $sol- に置き換えてください。</noscript>
+<nav aria-label="目次"><a href="#start">導入</a><a href="#read">最初の調査</a><a href="#fix">不具合修正</a><a href="#new">新規開発</a><a href="#resume">中断と再開</a><a href="#index">早見表</a><a href="#ops">設定と保守</a></nav>
+</header>
+<main>
+<section id="start">
+<h2><b>01</b>sol を使えるようにする</h2>
+<p>macOS または Linux で、Git、Python 3.9 以上、使いたい AI ツールを用意します。以降、<strong>ターミナル</strong>と<strong>AI の入力欄</strong>を区別してください。特に $ から始まるスキル名をシェルに入力すると別の意味になります。</p>
+<h3>① ターミナルで sol のフォルダを開く</h3>
+<p>README.md と scripts が見える場所で、次のバージョンを確認します。</p>
+<pre><code>git --version
+python3 --version</code></pre>
+<div data-host="codex"><h3>② Codex 用のスキルを登録</h3>
+<pre><code>sh scripts/install.sh codex</code></pre>
+<p>dist/codex にプラグインが生成され、各スキルが ~/.agents/skills/sol-* にリンクされます。別の登録と名前が重なると停止します。元のフォルダを移動するとリンクが切れるので、移動前に登録を解除してください。</p></div>
+<div data-host="claude"><h3>② Claude Code のローカルプラグインを登録</h3>
+<pre><code>sh scripts/install.sh claude</code></pre>
+<p>claude コマンドで配布元 sol-local を追加し、sol@sol-local をインストールします。登録済みなら下の更新手順を使います。</p></div>
+<h3>③ 作業先で新しいセッションを開始</h3>
+<p>sol 本体を開発するとき以外は、作りたいアプリの Git リポジトリを開きます。ここからは AI の入力欄で一つずつ試します。</p>
+<pre><code>/sol:doctor</code></pre>
+<p>Git と Python の場所、計画の有無、ダッシュボードの状態が分かります。別の AI ツールや任意のダッシュボードが未導入でも開発できます。コマンドが候補に出ない場合は、登録先、インストール時のエラー、セッションの再起動を確認します。</p>
+<pre><code>/sol:help コードを変更せず、保存の仕組みを知りたい。</code></pre>
+<p>目的に合った入力例が返れば準備完了です。役割別のモデル変更は任意です。</p>
+<pre><code>/sol:setup-sol</code></pre>
+<p>小・中・大から予算の目安を選び、実装、調査、軽微な編集、複数人レビューの設定を確認します。予算は料金の上限ではありません。指定できない設定は現在の環境を引き継ぎます。保存後は新しいセッションで使います。</p>
+</section>
+<section id="read">
+<h2><b>02</b>まずはコードを読む</h2>
+<p>sol では、特定の作業を進めるための手順を「スキル」と呼びます。最初は仕組みを説明する <code>how</code> を試しましょう。手元に買い物リストがなければ、次の例はそのまま使えます。</p>
+<pre><code>/sol:how このプロジェクトの起動時に最初に動く処理を、ファイル名を添えて順に説明して。ファイルは変更しないで。</code></pre>
+<p>回答に出てきた最初のファイルを開き、次の処理を呼ぶ箇所を探します。設計の理由も知りたいときは、具体的な処理名を入れて <code>/sol:why</code> で履歴や判断の記録を調べます。</p>
+</section>
+<section id="fix">
+<h2><b>03</b>既存のアプリを直す</h2>
+<p><code>go</code> は依頼を読み、調査や不具合修正など 9 種類の作業手順（プレイブック）から 1 つを選びます。修正を頼むときは、再現操作、期待する結果、変更範囲を伝えます。</p>
+<pre><code>/sol:go 買い物リストに「牛乳」を追加し、画面を再読み込みすると消えます。再現して、再読み込み後も1件だけ残るように直してください。見た目は変えず、修正前後のテスト結果を示してください。</code></pre>
+<p>最初に返ってくる目的と変更範囲を確認します。完了後は、修正前に失敗したテストが修正後に通ったかを確認し、自分でも同じ操作を試します。検証方法が決まっていない場合は <code>/sol:verify-setup</code> でプロジェクト専用の検証スキルを作れます。</p>
+</section>
+<section id="new">
+<h2><b>04</b>一からアプリを作る</h2>
+<h3>① 何を作るか決める</h3>
+<pre><code>/sol:kickoff 自分用の買い物リストを作りたい。スマホで品物を追加し、買ったらチェックしたい。最初はログインも共有も不要。</code></pre>
+<p>質問に答えながら範囲を絞ります。計画ができたら一度止まります。<code>DECISIONS.md</code> で選択の理由を、<code>PLAN.md</code> で各作業の順序と完了条件を確認しましょう。</p>
+<aside><strong>完了条件の例</strong><br>「保存できる」を「牛乳を追加して再読み込みすると、牛乳が 1 件表示される」まで具体化し、確認に使うテストコマンドも計画に書きます。</aside>
+<h3>② 画面を確認する（画面がある場合）</h3>
+<pre><code>/sol:design</code></pre>
+<p>画面や部品の見本を確認できるツール Storybook を使います。デザインの方向性と画面の見本を確認し、品物の入力やチェックがしやすいかを見て承認します。</p>
+<h3>③ 作業場所を確認する</h3>
+<aside>開始前にターミナルで <code>git status</code> を実行し、作業用ブランチと未コミットの変更を確認しましょう。最初は作業用ブランチを使い、初回コミットを済ませます。build は計画書や .gitignore の変更、実装結果をコミットします。並列作業のブランチは作業ブランチへ統合します。PR（変更の取り込み依頼）の最終マージは人が行います。</aside>
+<h3>④ まず予定だけを見る</h3>
+<pre><code>/sol:build --dry-run</code></pre>
+<p>依存順と完了条件を確認します。この段階ではテストや実装は始まりません。以下は PLAN.md の最小例です。T1 が完了して初めて T2 に進めます。実際のアプリではファイルの有無に加え、動作を確かめるテストを条件に含めましょう。</p>
+<pre><code>## 依存関係
+| id | 依存 | 触るファイル | 並列可 |
+|---|---|---|---|
+| T1 | なし | items.txt | — |
+| T2 | T1 | README.md | — |
+
+## タスク
+### T1: 品物のサンプルを作る
+- 範囲: items.txt に牛乳を1行で記入
+- 完了条件: grep -qx 牛乳 items.txt
+
+### T2: 一覧の読み方を説明する
+- 範囲: README.md に一覧表示コマンドを記載
+- 完了条件: grep -F "cat items.txt" README.md</code></pre>
+<p>表と見出しで同じ T 番号を使います。複数依存は T1,T2 と書きます。循環や未定義の番号は開始前に修正してください。</p>
+<h3>⑤ 実装を始める</h3>
+<pre><code>/sol:build</code></pre>
+<p>前提となる作業が済んだタスクから進みます。実装担当の AI（sol-worker）が変更し、依頼元の AI が差分を読み、完了条件を再実行します。最後に報告されたテスト結果と、最初に決めた成功条件を照らし合わせてください。</p>
+</section>
+<section id="resume">
+<h2><b>05</b>途中で止まったら</h2>
+<p>進捗は作業先の <code>.sol/state.json</code> に残ります。同じプロジェクト、同じ作業ブランチで、まず状況を読みます。<pre><code>/sol:status</code></pre><p>状態、試行回数、エラー、作業場所、コミット、検証結果の順に読みます。中断された実行が既に停止していれば、次の入力で続きから再開できます。</p><pre><code>/sol:resume</code></pre><p>通常の再開では blocked は解除されません。</p>
+<dl>
+<dt>todo ／ 未着手</dt><dd>先に終える必要があるタスクを PLAN.md で確認します。</dd>
+<dt>in_progress ／ 作業中</dt><dd>途中の変更を残して再開します。完了条件が再チェックされます。</dd>
+<dt>done ／ 完了</dt><dd>commit に変更履歴の ID、evidence に検証コマンドと結果が残ります。</dd>
+<dt>blocked ／ 要対応</dt><dd>error で理由を確認します。画面の承認待ちなら design に戻ります。3 回失敗した場合は未コミットの変更や残った作業ブランチを確認し、原因を解消してから対象を指定します。</dd>
+</dl>
+<pre><code>/sol:retry T2</code></pre>
+<p>retry は対象の試行回数を 0 に戻してから着手します。失敗したテストや設定を直してから指定してください。作業中のファイルは消さずに差分を確認します。</p>
+<h3>計画を変更するとき</h3>
+<p>タスクの節または依存先が変わると、完了済みの該当タスクと依存するタスクは再確認が必要になります。共通の目的欄だけを変えた場合は検出されないため、変更点を各タスクにも書きます。進行中の節は元に戻して作業を終えてから編集してください。旧版 v1 の記録には比較用の情報がないため、初回は完了済み項目も確認対象です。</p>
+<h3>復旧に困ったら</h3>
+<dl><dt>「実行中」と表示された</dt><dd>別のセッションで作業が続いていないか確認します。停止を確認できない間はロックを解除しないでください。再開時に残ったセッションの解除を相談できます。</dd>
+<dt>状態ファイルが読めない</dt><dd>全実行を停止し、.sol/ を保全します。直前の状態は .sol/state.bak.json です。復元後は最新のコミットと状態が一致するか確認します。初回保存時にはバックアップがありません。</dd>
+<dt>並列作業が途中で止まった</dt><dd>Git の worktree は別ブランチを編集する独立したディレクトリです。git worktree list と status の記録を照合してください。.sol/worktrees を手動で削除すると変更を失うおそれがあります。</dd></dl>
+</section>
+<section id="index"><h2><b>06</b>全スキルの入力例</h2>
+<p>目的やコマンド名で絞り込めます。例の対象や T 番号は自分のプロジェクトに合わせてください。tdd は失敗するテストと修正を別々にコミットします。arena、swarm などの並列実行は権限や環境によって逐次実行になります。</p>
+<input type="search" id="filter" aria-label="スキル検索" placeholder="例　調査、レビュー、retry"><dl>
+<!-- catalog -->
+<dt>使い方を相談</dt><dd><pre><code>/sol:help どのコマンドで変更の影響を調べられる？</code></pre></dd>
+<dt>環境診断</dt><dd><pre><code>/sol:doctor</code></pre></dd>
+<dt>役割別のモデル設定</dt><dd><pre><code>/sol:setup-sol</code></pre></dd>
+<dt>仕組みを調査</dt><dd><pre><code>/sol:how 一覧を読み込む順序をファイル名付きで説明して。変更不要。</code></pre></dd>
+<dt>履歴から理由を調査</dt><dd><pre><code>/sol:why 保存先が変わった経緯をコミットから調べて。</code></pre></dd>
+<dt>日常の開発</dt><dd><pre><code>/sol:go 空白だけの品名が登録できる。再現し、直して検証して。</code></pre></dd>
+<dt>要件と計画を作成</dt><dd><pre><code>/sol:kickoff 家族で共有できる買い物リストを作りたい。</code></pre></dd>
+<dt>画面の見本を作成</dt><dd><pre><code>/sol:design スマホ用の品物一覧を先に見たい。</code></pre></dd>
+<dt>承認済みの画面を実装</dt><dd><pre><code>/sol:design-build 一覧画面に実データをつないで。</code></pre></dd>
+<dt>計画の確認・実装</dt><dd><pre><code>/sol:build --dry-run</code></pre></dd>
+<dt>進捗と検証結果を表示</dt><dd><pre><code>/sol:status</code></pre></dd>
+<dt>途中の計画を再開</dt><dd><pre><code>/sol:resume</code></pre></dd>
+<dt>停止したタスクを再試行</dt><dd><pre><code>/sol:retry T2</code></pre></dd>
+<dt>設計を整理</dt><dd><pre><code>/sol:architect 端末内保存と同期処理の境界を提案して。</code></pre></dd>
+<dt>複数の案を比較</dt><dd><pre><code>/sol:arena 重複登録を防ぐ方法を3案試して比較して。</code></pre></dd>
+<dt>独立した調査を分担</dt><dd><pre><code>/sol:swarm 表示と保存を別々に点検して。編集不要。</code></pre></dd>
+<dt>差分をレビュー</dt><dd><pre><code>/sol:interrogate 今の差分で再現できる不具合を報告して。</code></pre></dd>
+<dt>動作確認スキルを作成</dt><dd><pre><code>/sol:verify-setup 品物登録の確認手順を作って。</code></pre></dd>
+<dt>失敗するテストから修正</dt><dd><pre><code>/sol:tdd 空白だけの品名を拒否するよう直して。</code></pre></dd>
+<dt>文章を推敲</dt><dd><pre><code>/sol:unslop README の導入手順を短くして。</code></pre></dd>
+<dt>コメントを整理</dt><dd><pre><code>/sol:no-comments 今回の差分の冗長なコメントを整理して。</code></pre></dd>
+<dt>教訓を抽出</dt><dd><pre><code>/sol:reflect 今回の手戻りを減らす改善案を出して。</code></pre></dd>
+<!-- /catalog -->
+</dl></section>
+<section id="ops"><h2><b>07</b>設定と保守</h2>
+<h3>設定ファイル</h3>
+<p data-host="codex">Codex の役割設定は ~/.config/sol/codex-models.md、プロジェクト用の検証手順は .agents/skills/ に保存します。</p>
+<p data-host="claude">Claude Code の役割設定は ~/.claude/rules/sol-models.md、プロジェクト用の検証手順は .claude/skills/ に保存します。</p>
+<p>同じプロジェクトなら計画と進捗を両環境で共有できます。片方の作業が終了してからもう片方で status を確認します。.sol/ はローカルに残るため、別の PC には Git 経由で同期されません。</p>
+<h3>ダッシュボード（任意）</h3>
+<p>別途 sol-dashboard、Node.js、curl を用意します。ターミナルで次のパスを server.js のある場所に置き換えます。既存の登録がある場合は内容を確認してから変更してください。</p>
+<pre><code>mkdir -p ~/.config/sol
+printf '%s\n' '/path/to/sol-dashboard' &gt; ~/.config/sol/dashboard-dir</code></pre>
+<p>SOL_DASHBOARD_DIR、共通設定、旧 ~/.claude/sol-dashboard-dir の順に参照します。既定は 127.0.0.1 の 4321 番です。競合時はホスト起動前に SOL_DASHBOARD_PORT を変更します。起動を承認したら案内された URL を開き、作業先の絶対パスを入力します。外部サービスがなくても status は使えます。</p>
+<h3>更新・解除</h3><p>sol のソースを更新後、sol のルートで次の更新コマンドを実行し、セッションを開き直します。</p>
+<div data-host="codex"><pre><code>sh scripts/install.sh codex update</code></pre><p>解除するときだけ次を実行します。この sol へのリンクだけが外れます。</p><pre><code>sh scripts/install.sh codex remove</code></pre></div>
+<div data-host="claude"><pre><code>sh scripts/install.sh claude update</code></pre><p>解除するときだけ次を実行します。配布元も不要なら 2 行目まで実行します。</p><pre><code>sh scripts/install.sh claude remove
+claude plugin marketplace remove sol-local</code></pre></div>
+<p>各プロジェクトの計画や作業記録は残ります。開発者が共通スキルを修正するときは skills/ を編集し、生成された dist/ を直接変更しないでください。</p>
+</section>
+<footer><a href="#top">↑ 先頭へ戻る</a></footer>
+</main>
+<script>
+const byId=id=>document.getElementById(id);
+const commands=[...document.querySelectorAll('code')].map(el=>[el,el.textContent]);
+function search(){
+ const term=byId('filter').value.toLowerCase();
+ document.querySelectorAll('#index dt').forEach(dt=>{
+  const dd=dt.nextElementSibling;
+  dt.hidden=dd.hidden=!(dt.textContent+dd.querySelector('code').textContent).toLowerCase().includes(term);
+ });
+}
+function choose(host){
+ const cx=host==='codex';
+ document.querySelectorAll('[data-host]').forEach(el=>el.hidden=el.dataset.host!==host);
+ for(const [el,text] of commands) el.textContent=cx?text.replaceAll('/sol:', '$sol-'):text;
+ byId('cx').setAttribute('aria-pressed',cx);
+ byId('cc').setAttribute('aria-pressed',!cx);
+ byId('mode').textContent=(cx?'Codex':'Claude Code')+' 用の例を表示中';
+ search();
+}
+byId('switch').hidden=false;
+byId('cx').onclick=()=>choose('codex');
+byId('cc').onclick=()=>choose('claude');
+byId('filter').oninput=search;
+document.querySelectorAll('pre').forEach(pre=>{
+ const btn=document.createElement('button');
+ btn.textContent='コピー';
+ btn.onclick=async()=>{
+  const code=pre.querySelector('code');
+  try{await navigator.clipboard.writeText(code.textContent);btn.textContent='完了'}
+  catch{const range=document.createRange();range.selectNodeContents(code);getSelection().removeAllRanges();getSelection().addRange(range);btn.textContent='選択済'}
+  setTimeout(()=>btn.textContent='コピー',1600);
+ };
+ pre.append(btn);
+});
+choose('codex');
+</script>
+</body>
+</html>

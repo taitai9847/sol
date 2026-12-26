@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "plan": "PLAN.md",
   "baseBranch": null,
   "updatedAt": null,
@@ -14,7 +14,8 @@
       "branch": null,
       "worktree": null,
       "startedAt": null,
-      "updatedAt": null
+      "updatedAt": null,
+      "fingerprint": null
     }
   }
 }

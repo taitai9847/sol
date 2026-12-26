@@ -1,5 +1,6 @@
 {
   "name": "sol-local",
+  "description": "sol のローカル配布元",
   "owner": { "name": "Taiyou Ishikawa" },
   "plugins": [
     {

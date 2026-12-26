@@ -3,6 +3,8 @@ name: design-build
 description: 承認済みのデザインモック(Storybook と DESIGN.md)をもとに、新規または既存のフロントエンドコードを実装し、デザインの一貫性を検査する。UI を実装・変更するときで DESIGN.md があるとき、または /sol:design-build で使う。
 ---
 
+最初にスキルの実体から見た `../go/runtime.md` を読む。
+
 # design-build(モックをもとに実装する)
 
 `DESIGN.md` と Storybook が、見た目の正本です。なければ止まり、`/sol:design` を勧めます。
